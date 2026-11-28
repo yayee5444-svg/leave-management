@@ -32,12 +32,6 @@
       grid-template-columns: 1fr 1fr;
       gap: 16px;
     }
-    .choice-grid .choice-btn.ktm {
-      grid-column: 1 / -1;
-      max-width: 220px;
-      margin: 0 auto;
-      width: 100%;
-    }
     .choice-btn {
       background: white;
       border: 2.5px solid #e2e8f0;
@@ -56,13 +50,9 @@
     .choice-btn .c-title { font-size: 0.95rem; font-weight: 700; color: #2d3748; }
     .choice-btn .c-sub   { font-size: 0.78rem; color: #a0aec0; }
 
-    .choice-btn.zone4 { border-color: #38a169; }
-    .choice-btn.zone4:hover { border-color: #38a169; background: #f0fff4; }
-    .choice-btn.zone4 .c-title { color: #38a169; }
-
-    .choice-btn.zone5 { border-color: #dd6b20; }
-    .choice-btn.zone5:hover { border-color: #dd6b20; background: #fffaf0; }
-    .choice-btn.zone5 .c-title { color: #dd6b20; }
+    .choice-btn.zone { border-color: #38a169; }
+    .choice-btn.zone:hover { border-color: #38a169; background: #f0fff4; }
+    .choice-btn.zone .c-title { color: #38a169; }
 
     .choice-btn.ktm { border-color: #ed64a6; }
     .choice-btn.ktm:hover { border-color: #ed64a6; background: #fff5f7; }
@@ -97,8 +87,7 @@
       font-weight: 700;
       margin-bottom: 10px;
     }
-    .mode-badge.zone4  { background: #f0fff4; color: #38a169; }
-    .mode-badge.zone5  { background: #fffaf0; color: #dd6b20; }
+    .mode-badge.zone  { background: #f0fff4; color: #38a169; }
     .mode-badge.ktm     { background: #fff5f7; color: #ed64a6; }
 
     .card-icon { width: 72px; height: 72px; object-fit: contain; border-radius: 50%; margin-bottom: 10px; }
@@ -215,7 +204,6 @@
 
     @media(max-width: 460px) {
       .choice-grid { grid-template-columns: 1fr; }
-      .choice-grid .choice-btn.ktm { max-width: 100%; }
       .card { padding: 24px 16px; }
     }
   </style>
@@ -229,15 +217,10 @@
   <p>เลือกประเภทการอัปโหลด</p>
 
   <div class="choice-grid">
-    <div class="choice-btn zone4" onclick="goUpload('zone4')">
+    <div class="choice-btn zone" onclick="goUpload('zone')">
       <div class="c-icon">🗂️</div>
-      <div class="c-title">อัปโหลด เขต 4</div>
-      <div class="c-sub">เอกสารการลา เขต 4</div>
-    </div>
-    <div class="choice-btn zone5" onclick="goUpload('zone5')">
-      <div class="c-icon">📋</div>
-      <div class="c-title">อัปโหลด เขต 5</div>
-      <div class="c-sub">เอกสารการลา เขต 5</div>
+      <div class="c-title">อัปโหลด เขต 4-5</div>
+      <div class="c-sub">เอกสารการลา เขต 4 และ เขต 5</div>
     </div>
     <div class="choice-btn ktm" onclick="goUpload('ktm')">
       <div class="c-icon">🏙️</div>
@@ -336,7 +319,7 @@
   };
 
   let files = [];
-  let currentMode = "zone4"; // "zone4" | "zone5" | "ktm"
+  let currentMode = "zone"; // "zone" | "ktm"
 
   // === NAVIGATION ===
   function goUpload(mode) {
@@ -354,24 +337,18 @@
       badge.className = "mode-badge ktm";
       title.textContent = "อัปโหลดเอกสารการลา กทม.";
       btn.classList.add("ktm-mode");
+      btn.style.background = "";
+      btn.style.boxShadow = "";
+      bar.style.background = "";
       bar.classList.add("ktm");
-    } else if (mode === "zone4") {
-      badge.textContent = "🗂️ เขต 4";
-      badge.className = "mode-badge zone4";
-      title.textContent = "อัปโหลดเอกสารการลา เขต 4";
+    } else {
+      badge.textContent = "🗂️ เขต 4-5";
+      badge.className = "mode-badge zone";
+      title.textContent = "อัปโหลดเอกสารการลา เขต 4-5";
+      btn.classList.remove("ktm-mode");
       btn.style.background = "linear-gradient(135deg, #38a169, #276749)";
       btn.style.boxShadow = "0 4px 14px rgba(56,161,105,0.35)";
       bar.style.background = "linear-gradient(90deg, #38a169, #276749)";
-      btn.classList.remove("ktm-mode");
-      bar.classList.remove("ktm");
-    } else if (mode === "zone5") {
-      badge.textContent = "📋 เขต 5";
-      badge.className = "mode-badge zone5";
-      title.textContent = "อัปโหลดเอกสารการลา เขต 5";
-      btn.style.background = "linear-gradient(135deg, #dd6b20, #c05621)";
-      btn.style.boxShadow = "0 4px 14px rgba(221,107,32,0.35)";
-      bar.style.background = "linear-gradient(90deg, #dd6b20, #c05621)";
-      btn.classList.remove("ktm-mode");
       bar.classList.remove("ktm");
     }
     resetForm();
@@ -486,7 +463,7 @@
           fileName: file.name,
           fileContent: base64,
           mimeType: file.type || "application/octet-stream",
-          subFolder: currentMode === "ktm" ? "กทม." : currentMode === "zone4" ? "เขต 4" : currentMode === "zone5" ? "เขต 5" : null
+          subFolder: currentMode === "ktm" ? "กทม." : "เขต 4-5"
         };
         const res = await fetch(SCRIPT_URL, { method: "POST", body: JSON.stringify(payload) });
         const json = await res.json();
@@ -504,8 +481,8 @@
       }
     }
 
-    const modeLabel = currentMode === "ktm" ? "กทม." : currentMode === "zone4" ? "เขต 4" : currentMode === "zone5" ? "เขต 5" : "";
-    const loc = modeLabel ? `วัน ${day} ${month} ${year} / ${modeLabel}` : `วัน ${day} ${month} ${year}`;
+    const modeLabel = currentMode === "ktm" ? "กทม." : "เขต 4-5";
+    const loc = `วัน ${day} ${month} ${year} / ${modeLabel}`;
     label.textContent = `อัปโหลดเสร็จ ${done}/${total} ไฟล์`;
     showToast(`✅ อัปโหลด ${done} ไฟล์ → ${loc} เรียบร้อย!`);
 
